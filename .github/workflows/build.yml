@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build-and-test:
     runs-on: windows-latest
@@ -38,13 +41,13 @@ jobs:
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
             -o publish/standalone
 
-      - name: Package archives & SHA-256
+      - name: Prepare release binaries & SHA-256
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null
-          Compress-Archive -Path publish/portable/CleanWin.exe -DestinationPath release/CleanWin-win-x64-portable.zip
-          Compress-Archive -Path publish/standalone/CleanWin.exe -DestinationPath release/CleanWin-win-x64-standalone.zip
-          Get-FileHash release/*.zip -Algorithm SHA256 | ForEach-Object {
+          Copy-Item publish/standalone/CleanWin.exe release/CleanWin.exe
+          Copy-Item publish/portable/CleanWin.exe release/CleanWin-portable-net9.exe
+          Get-FileHash release/*.exe -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
           } | Out-File -Encoding ascii release/SHA256SUMS.txt
 
@@ -58,5 +61,16 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: release/*
+          name: CleanWin ${{ github.ref_name }}
+          body: |
+            ### Что скачать
+            - **`CleanWin.exe`** — готовый автономный файл: просто скачайте и запустите (работает на любой Windows 10/11 x64 без установки .NET).
+            - **`CleanWin-portable-net9.exe`** — лёгкая версия (~350 КБ), если на ПК уже установлен .NET 9 Desktop Runtime.
+            - **`SHA256SUMS.txt`** — контрольные суммы файлов.
+
+            > Все 11 автотестов пройдены автоматически при сборке в GitHub Actions.
+          files: |
+            release/CleanWin.exe
+            release/CleanWin-portable-net9.exe
+            release/SHA256SUMS.txt
           generate_release_notes: true

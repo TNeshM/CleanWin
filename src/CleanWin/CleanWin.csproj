@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\cleanwin.ico</ApplicationIcon>
+    <AssemblyName>CleanWin</AssemblyName>
+    <RootNamespace>CleanWin</RootNamespace>
+    <Version>1.1.0</Version>
+    <Description>CleanWin — отключение рекламы, телеметрии и лишних фоновых служб Windows 10/11</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\cleanwin.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>
